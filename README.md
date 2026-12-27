@@ -299,13 +299,20 @@ SmartQueue AI aims to transform traditional queue management into an intelligent
 **Making every queue smarter and every waiting experience better!**
 
 ---
-
+ 
 <div align="center">
 
-### 💙 SmartQueue AI
+## 🚀 SmartQueue AI
 
-**Intelligent Queue Management | Real-Time Updates | AI-Based Prediction**
+### Making Queues Smarter, Faster & Easier!
 
-*Developed as a Full-Stack College Project.*
+**Smart Technology. Intelligent Predictions. Seamless Customer Experience.**
+
+⭐ Built with React | Node.js | Express | PostgreSQL | Machine Learning ⭐
+
+---
+
+**Thank you for visiting SmartQueue AI! 💙**
 
 </div>
+
