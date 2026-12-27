@@ -76,15 +76,34 @@ async function main() {
   const done = await req(`/tickets/${created.id}/complete`, { method: 'POST' }, staff.token);
   console.log('   Completed:', done.token_code, 'Status:', done.status, 'Service min:', done.service_minutes);
 
-  console.log('7. Logging in as demo admin and checking analytics...');
+  console.log('7. Verifying additive missed-token workflow...');
+  const missedToken = await req('/tickets', {
+    method: 'POST',
+    body: JSON.stringify({
+      customerName: reg.user.full_name,
+      phone: reg.user.phone,
+      sector: 'HOSPITAL',
+      serviceName: 'Pharmacy'
+    })
+  }, reg.token);
+  await req(`/tickets/${missedToken.id}/call`, { method: 'POST', body: JSON.stringify({ counterId }) }, staff.token);
+  const missed = await req(`/tickets/${missedToken.id}/miss`, { method: 'POST' }, staff.token);
+  if (missed.status !== 'MISSED' || !missed.missed_at) throw new Error('Missed-token workflow did not persist MISSED status.');
+  console.log('   Missed token recorded:', missed.token_code);
+
+  console.log('8. Logging in as demo admin and checking analytics...');
   const admin = await req('/auth/login', {
     method: 'POST',
     body: JSON.stringify({ email: 'admin@smartqueue.demo', password: 'Admin@123' })
   });
   const analytics = await req('/admin/analytics', {}, admin.token);
   console.log('   Analytics summary:', analytics.summary);
+  for (const field of ['serviceBreakdown', 'heatmap', 'counterActivity']) {
+    if (!Array.isArray(analytics[field])) throw new Error(`Missing admin analytics field: ${field}`);
+  }
+  if (Number(analytics.summary.missed) < 1) throw new Error('Missed-token KPI did not update.');
 
-  console.log('8. Checking public /api/display...');
+  console.log('9. Checking public /api/display...');
   const display = await req('/display');
   console.log('   Public display active tokens:', display.tokens.length);
 

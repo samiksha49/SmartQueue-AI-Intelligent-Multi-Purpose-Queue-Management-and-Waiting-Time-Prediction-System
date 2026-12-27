@@ -17,12 +17,13 @@ CREATE TABLE IF NOT EXISTS tickets (
   sector VARCHAR(30) NOT NULL CHECK (sector IN ('HOSPITAL','BANK','MALL')),
   service_name VARCHAR(100) NOT NULL,
   priority VARCHAR(20) NOT NULL DEFAULT 'NORMAL' CHECK (priority IN ('NORMAL','PRIORITY')),
-  status VARCHAR(20) NOT NULL DEFAULT 'WAITING' CHECK (status IN ('WAITING','CALLED','SERVING','COMPLETED','CANCELLED')),
+  status VARCHAR(20) NOT NULL DEFAULT 'WAITING' CHECK (status IN ('WAITING','CALLED','SERVING','COMPLETED','CANCELLED','MISSED')),
   counter_id INTEGER REFERENCES counters(id) ON DELETE SET NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   called_at TIMESTAMPTZ,
   started_at TIMESTAMPTZ,
   completed_at TIMESTAMPTZ,
+  missed_at TIMESTAMPTZ,
   service_minutes INTEGER
 );
 CREATE INDEX IF NOT EXISTS idx_tickets_queue ON tickets(sector, status, created_at);

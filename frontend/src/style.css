@@ -1163,6 +1163,11 @@ select {
   color: #be123c;
 }
 
+.status-pill.missed {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
 .queue-mini-list,
 .staff-queue-list {
   display: flex;
@@ -1397,6 +1402,59 @@ th {
   margin-top: 6px;
   font-size: 10px;
   color: var(--muted);
+}
+
+.heatmap-wrap {
+  width: 100%;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.heatmap-grid {
+  min-width: 760px;
+  display: grid;
+  grid-template-columns: 34px repeat(24, minmax(20px, 1fr));
+  gap: 5px;
+  align-items: center;
+}
+
+.heatmap-corner, .heatmap-hour, .heatmap-day {
+  color: var(--muted);
+  font-size: 10px;
+  text-align: center;
+}
+
+.heatmap-cell {
+  min-height: 23px;
+  border-radius: 5px;
+  background: #0d9488;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.heatmap-legend {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted);
+  font-size: 10px;
+  margin: 12px 0 0;
+}
+
+.heatmap-legend span {
+  width: 72px;
+  height: 8px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #ccfbf1, #0d9488);
+}
+
+.muted-note {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
 }
 
 /* Public Live Display */

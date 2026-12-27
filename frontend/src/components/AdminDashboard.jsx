@@ -56,6 +56,14 @@ export default function AdminDashboard({ onNotice }) {
   const recent = data?.recent || [];
   const feedback = data?.feedback || {};
   const peakBySector = data?.peakBySector || [];
+  const serviceBreakdown = data?.serviceBreakdown || [];
+  const heatmap = data?.heatmap || [];
+  const counterActivity = data?.counterActivity || [];
+  const maxService = Math.max(1, ...serviceBreakdown.map(r => r.total));
+  const maxHeat = Math.max(1, ...heatmap.map(r => r.count));
+  const heatValue = (day, hour) => Number(heatmap.find(r => Number(r.day) === day && Number(r.hour) === hour)?.count || 0);
+  const weekdayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const heatmapHours = Array.from({ length: 24 }, (_, hour) => hour);
 
   const maxSector = Math.max(1, ...bySector.map(r => r.total));
   const maxHourly = Math.max(1, ...hourly.map(r => r.count));
@@ -107,6 +115,13 @@ export default function AdminDashboard({ onNotice }) {
           <div>
             <small>Cancelled</small>
             <strong>{s.cancelled ?? 0}</strong>
+          </div>
+        </div>
+        <div className="kpi-card kpi-rose">
+          <XCircle size={20} />
+          <div>
+            <small>Missed Today</small>
+            <strong>{s.missed_today ?? 0}</strong>
           </div>
         </div>
         <div className="kpi-card kpi-cyan">
@@ -284,6 +299,30 @@ export default function AdminDashboard({ onNotice }) {
               <Plus size={16} /> Add Counter
             </button>
           </form>
+        </section>
+      </div>
+
+      <div className="analytics-grid">
+        <section className="card">
+          <div className="card-head"><div><h3>Service &amp; Department Queue</h3><p>Token activity grouped by service · last 30 days</p></div><BarChart3 size={18} /></div>
+          {serviceBreakdown.length ? <div className="bar-chart-list">{serviceBreakdown.map(row => <div className="bar-item" key={`${row.sector}-${row.service_name}`}><div className="bar-item-top"><b>{row.service_name}</b><span>{row.sector} · {row.active} active / {row.total} total</span></div><div className="bar-track"><div className={`bar-fill sector-${row.sector.toLowerCase()}`} style={{ width: `${Math.round((row.total / maxService) * 100)}%` }} /></div></div>)}</div> : <div className="empty-state compact"><p>No service queue records yet.</p></div>}
+        </section>
+        <section className="card">
+          <div className="card-head"><div><h3>Peak-Hour Heatmap</h3><p>Queue demand by weekday and hour · last 30 days</p></div><Activity size={18} /></div>
+          <div className="heatmap-wrap"><div className="heatmap-grid"><span className="heatmap-corner">Day</span>{heatmapHours.map(hour => <span className="heatmap-hour" key={hour}>{String(hour).padStart(2, '0')}</span>)}{weekdayLabels.map((day, index) => <React.Fragment key={day}><b className="heatmap-day">{day}</b>{heatmapHours.map(hour => { const count = heatValue(index + 1, hour); return <span key={`${day}-${hour}`} className="heatmap-cell" title={`${day} ${hour}:00 · ${count} token(s)`} style={{ opacity: count ? 0.25 + (count / maxHeat) * 0.75 : 0.12 }}><i>{count || ''}</i></span>; })}</React.Fragment>)}</div></div>
+          <p className="heatmap-legend">Low activity <span /> High activity</p>
+        </section>
+      </div>
+
+      <div className="analytics-grid">
+        <section className="card">
+          <div className="card-head"><div><h3>Counter Activity</h3><p>Open/closed counters and current queue assignment</p></div><Activity size={18} /></div>
+          {counterActivity.length ? <div className="table-wrap"><table><thead><tr><th>Sector</th><th>Counter</th><th>Status</th><th>Serving</th><th>Waiting</th></tr></thead><tbody>{counterActivity.map(row => <tr key={row.id}><td>{row.sector}</td><td><strong>{row.name}</strong></td><td><span className={`status-pill ${row.is_active ? 'completed' : 'cancelled'}`}>{row.is_active ? 'OPEN' : 'CLOSED'}</span></td><td>{row.serving_tokens}</td><td>{row.waiting_tokens}</td></tr>)}</tbody></table></div> : <div className="empty-state compact"><p>No counters configured.</p></div>}
+        </section>
+        <section className="card">
+          <div className="card-head"><div><h3>Missed Token Monitoring</h3><p>Called tokens marked as missed by staff</p></div><XCircle size={18} /></div>
+          <div className="wait-kpi"><strong>{s.missed ?? 0}</strong><span>Missed tokens recorded across all service sectors.</span></div>
+          <p className="muted-note">Staff can mark a called token as missed when the customer does not arrive. Existing cancelled and completed records remain unchanged.</p>
         </section>
       </div>
 

@@ -50,3 +50,13 @@ Run the backend and frontend using the existing project setup. Test with a regis
 - Notifications are in-app only; no SMS/email provider is configured.
 - Appointment booking stores reservations and shows them to Staff; it does not automatically create a queue token.
 - Peak-hour analysis uses the last 30 days of ticket records.
+
+
+## 6. Additional Queue Operations & Analytics
+- [ ] Login as Staff and mark a CALLED token as Missed; confirm a customer notification is created when the token belongs to a signed-in customer.
+- [ ] Confirm a WAITING or SERVING token cannot be marked as missed.
+- [ ] Login as Admin and confirm the Missed Tokens KPI updates.
+- [ ] Confirm Service & Department Queue shows service-level totals for the last 30 days.
+- [ ] Confirm Peak-Hour Heatmap shows weekday/hour activity without breaking the existing peak-hour summary.
+- [ ] Confirm Counter Activity shows each counter's open/closed state and assigned waiting/serving counts.
+- [ ] Confirm existing WAITING → CALLED → SERVING → COMPLETED and cancellation flows still work.
